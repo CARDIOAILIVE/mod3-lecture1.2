@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecture 1.2: Training, Validation, and Testing Datasets - CAILP Module 3</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.8;
+            color: #333;
+            background: linear-gradient(135deg, #5BC5F2 0%, #4A90E2 100%);
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #003D82 0%, #004B8D 100%);
+            color: white;
+            padding: 40px;
+        }
+
+        .header h1 {
+            font-size: 2.2em;
+            margin-bottom: 10px;
+        }
+
+        .header .meta {
+            font-size: 1.1em;
+            opacity: 0.9;
+            margin-top: 15px;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .objectives {
+            background: #E8F6FC;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #5BC5F2;
+            margin-bottom: 30px;
+        }
+
+        .objectives h2 {
+            color: #003D82;
+            margin-bottom: 15px;
+        }
+
+        .objectives ul {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .objectives li {
+            padding: 8px 0 8px 25px;
+            position: relative;
+        }
+
+        .objectives li:before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #5BC5F2;
+            font-weight: bold;
+        }
+
+        .section {
+            margin: 40px 0;
+        }
+
+        .section h2 {
+            color: #003D82;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #5BC5F2;
+        }
+
+        .section h3 {
+            color: #004B8D;
+            font-size: 1.4em;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+
+        .section h4 {
+            color: #003D82;
+            font-size: 1.2em;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+
+        .highlight-box {
+            background: #FFF9E6;
+            border-left: 4px solid #FFC107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .highlight-box strong {
+            color: #856404;
+        }
+
+        .info-box {
+            background: #E8F6FC;
+            border-left: 4px solid #5BC5F2;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .info-box strong {
+            color: #003D82;
+        }
+
+        .example-box {
+            background: #F0F8F0;
+            border-left: 4px solid #4CAF50;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .example-box strong {
+            color: #2E7D32;
+        }
+
+        .warning-box {
+            background: #FFE5E5;
+            border-left: 4px solid #E53935;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .warning-box strong {
+            color: #B71C1C;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        table th {
+            background: #003D82;
+            color: white;
+            padding: 15px;
+            text-align: left;
+        }
+
+        table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table tr:hover {
+            background: #F5F5F5;
+        }
+
+        ul, ol {
+            margin-left: 25px;
+            margin-bottom: 15px;
+        }
+
+        li {
+            margin-bottom: 8px;
+        }
+
+        .footer {
+            background: #003D82;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .nav-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #E0E0E0;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            background: #5BC5F2;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #4A90E2;
+        }
+
+        .diagram {
+            background: #F8F9FA;
+            border: 2px solid #5BC5F2;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: center;
+            font-family: monospace;
+        }
+
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Courier New', monospace;
+            color: #E53935;
+        }
+
+        .formula {
+            background: #F0F0F0;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 5px;
+            text-align: center;
+            font-family: 'Times New Roman', serif;
+            font-size: 1.1em;
+        }
+
+        .quote-box {
+            background: linear-gradient(135deg, #F8F9FA 0%, #E8F6FC 100%);
+            border-left: 5px solid #5BC5F2;
+            padding: 25px;
+            margin: 30px 0;
+            border-radius: 10px;
+            font-style: italic;
+            position: relative;
+        }
+
+        .quote-box:before {
+            content: """;
+            font-size: 4em;
+            color: #5BC5F2;
+            opacity: 0.3;
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            font-family: Georgia, serif;
+        }
+
+        .quote-text {
+            font-size: 1.2em;
+            color: #003D82;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .quote-author {
+            font-style: normal;
+            font-weight: 600;
+            color: #004B8D;
+            text-align: right;
+        }
+
+        .resources-section {
+            background: #F8F9FA;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 40px 0;
+        }
+
+        .resource-category {
+            margin: 25px 0;
+        }
+
+        .resource-category h4 {
+            color: #003D82;
+            margin-bottom: 15px;
+            font-size: 1.1em;
+        }
+
+        .resource-link {
+            display: block;
+            padding: 12px 15px;
+            background: white;
+            margin: 8px 0;
+            border-radius: 5px;
+            border-left: 3px solid #5BC5F2;
+            text-decoration: none;
+            color: #004B8D;
+            transition: all 0.3s;
+        }
+
+        .resource-link:hover {
+            background: #E8F6FC;
+            border-left-width: 5px;
+            transform: translateX(5px);
+        }
+
+        .resource-link strong {
+            color: #003D82;
+            display: block;
+            margin-bottom: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Lecture 1.2: Training, Validation, and Testing Datasets</h1>
+            <div class="meta">
+                <strong>Module 3, Week 1</strong> | Duration: 60 minutes | CAILP
+            </div>
+        </div>
+
+        <div class="content">
+            <!-- Learning Objectives -->
+            <div class="objectives">
+                <h2>Learning Objectives</h2>
+                <ul>
+                    <li>Understand the fundamental differences between training, validation, and test datasets</li>
+                    <li>Master appropriate data splitting strategies for cardiovascular AI projects</li>
+                    <li>Recognize and avoid common pitfalls like data leakage</li>
+                    <li>Implement cross-validation techniques for robust model development</li>
+                    <li>Apply best practices for dataset partitioning in healthcare settings</li>
+                </ul>
+            </div>
+
+            <!-- Section 1: Introduction -->
+            <div class="section">
+                <h2>1. The Three-Dataset Framework: Foundation of Machine Learning</h2>
+                
+                <p>One of the most fundamental concepts in machine learning is the separation of data into distinct subsets for training, validation, and testing. This separation is not merely a technicality—it's essential for developing models that generalize well to new, unseen data.</p>
+
+                <div class="diagram">
+                    <strong>Standard Dataset Split</strong><br><br>
+                    ┌──────────────────────────────────────────────────┐<br>
+                    │          Complete Dataset (100%)                  │<br>
+                    └──────────────────────────────────────────────────┘<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;▼<br>
+                    ┌─────────────────┬────────────┬────────────┐<br>
+                    │&nbsp;&nbsp;Training (70%)&nbsp;&nbsp;│Validation │&nbsp;&nbsp;&nbsp;Test&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+                    │&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;(15%)&nbsp;&nbsp;&nbsp;│&nbsp;&nbsp;(15%)&nbsp;&nbsp;&nbsp;&nbsp;│<br>
+                    └─────────────────┴────────────┴────────────┘
+                </div>
+
+                <h3>Why We Need Three Separate Datasets</h3>
+
+                <div class="info-box">
+                    <strong>The Fundamental Problem:</strong> Machine learning models can "memorize" the data they're trained on. Without separate evaluation datasets, we cannot assess whether a model has truly learned generalizable patterns or has simply memorized the training examples.
+                </div>
+
+                <h4>Historical Context</h4>
+                <p>In the early days of machine learning, researchers often trained and tested on the same data. This led to overly optimistic performance reports that failed to translate to real-world applications. The three-dataset framework emerged as the gold standard to ensure models genuinely learn transferable knowledge.</p>
+            </div>
+
+            <!-- Section 2: Training Dataset -->
+            <div class="section">
+                <h2>2. Training Dataset: Where Learning Happens</h2>
+
+                <h3>2.1 Purpose and Function</h3>
+
+                <p>The training dataset is used to teach the model to recognize patterns. During training, the model sees these examples repeatedly, adjusting its internal parameters to minimize prediction errors.</p>
+
+                <h4>Key Characteristics:</h4>
+                <ul>
+                    <li><strong>Largest subset:</strong> Typically 60-80% of total data</li>
+                    <li><strong>Directly influences model weights:</strong> Used for gradient descent and backpropagation</li>
+                    <li><strong>Determines model capacity:</strong> Larger training sets enable more complex models</li>
+                    <li><strong>Must be representative:</strong> Should capture the diversity of real-world scenarios</li>
+                </ul>
+
+                <h3>2.2 Training Dataset Size Requirements</h3>
+
+                <table>
+                    <tr>
+                        <th>Model Type</th>
+                        <th>Minimum Training Examples</th>
+                        <th>Optimal Training Examples</th>
+                        <th>Cardiovascular Example</th>
+                    </tr>
+                    <tr>
+                        <td>Simple Logistic Regression</td>
+                        <td>10× features</td>
+                        <td>50× features</td>
+                        <td>500-2,500 patients for 50 features</td>
+                    </tr>
+                    <tr>
+                        <td>Random Forest</td>
+                        <td>1,000-5,000</td>
+                        <td>10,000+</td>
+                        <td>Heart failure readmission prediction</td>
+                    </tr>
+                    <tr>
+                        <td>CNN (Transfer Learning)</td>
+                        <td>500-1,000 per class</td>
+                        <td>5,000+ per class</td>
+                        <td>Echocardiography view classification</td>
+                    </tr>
+                    <tr>
+                        <td>CNN (From Scratch)</td>
+                        <td>10,000+ per class</td>
+                        <td>100,000+ per class</td>
+                        <td>Chest X-ray cardiomegaly detection</td>
+                    </tr>
+                    <tr>
+                        <td>Segmentation (U-Net)</td>
+                        <td>100-500 images</td>
+                        <td>1,000+ images</td>
+                        <td>Cardiac MRI chamber segmentation</td>
+                    </tr>
+                </table>
+
+                <h3>2.3 Training Dataset Composition</h3>
+
+                <h4>Balance and Representation</h4>
+                <ul>
+                    <li><strong>Class Balance:</strong> Ensure adequate examples of all conditions (especially rare diseases)</li>
+                    <li><strong>Demographic Balance:</strong> Represent diverse age, sex, race/ethnicity groups</li>
+                    <li><strong>Temporal Balance:</strong> Include data from different time periods</li>
+                    <li><strong>Institutional Balance:</strong> If multi-site, represent all participating centers</li>
+                </ul>
+
+                <div class="example-box">
+                    <strong>Example - Atrial Fibrillation Detection:</strong>
+                    <br><br>
+                    A team at Stanford developed an ECG algorithm for AF detection. Their training set included:
+                    <ul>
+                        <li>64,121 ECGs total</li>
+                        <li>2,456 with atrial fibrillation (3.8% prevalence)</li>
+                        <li>Enrichment strategy: Oversampled AF cases to achieve 1:2 ratio in training</li>
+                        <li>Age range: 18-95 years, median 63</li>
+                        <li>Sex distribution: 52% male, 48% female</li>
+                        <li>Racial diversity: 45% White, 15% Black, 15% Hispanic, 15% Asian, 10% Other</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Section 3: Validation Dataset -->
+            <div class="section">
+                <h2>3. Validation Dataset: The Model Development Compass</h2>
+
+                <h3>3.1 Purpose and Function</h3>
+
+                <p>The validation dataset (also called development set or dev set) serves as an independent check during model development. It helps answer the critical question: "Which of multiple models or hyperparameter settings performs best?"</p>
+
+                <h4>Key Characteristics:</h4>
+                <ul>
+                    <li><strong>Intermediate size:</strong> Typically 10-20% of total data</li>
+                    <li><strong>Hyperparameter tuning:</strong> Used to select optimal model configuration</li>
+                    <li><strong>Iterative evaluation:</strong> Checked repeatedly during development</li>
+                    <li><strong>Early stopping:</strong> Monitors for overfitting during training</li>
+                </ul>
+
+                <h3>3.2 When and How to Use the Validation Set</h3>
+
+                <h4>Common Validation Set Applications:</h4>
+                <ol>
+                    <li><strong>Hyperparameter Optimization</strong>
+                        <ul>
+                            <li>Learning rate selection</li>
+                            <li>Number of layers/neurons</li>
+                            <li>Regularization strength</li>
+                            <li>Batch size</li>
+                        </ul>
+                    </li>
+                    <li><strong>Model Architecture Selection</strong>
+                        <ul>
+                            <li>Comparing ResNet vs. VGG vs. EfficientNet</li>
+                            <li>Deciding on model depth</li>
+                            <li>Selecting ensemble methods</li>
+                        </ul>
+                    </li>
+                    <li><strong>Feature Selection</strong>
+                        <ul>
+                            <li>Which clinical variables to include</li>
+                            <li>Image preprocessing techniques</li>
+                            <li>Data augmentation strategies</li>
+                        </ul>
+                    </li>
+                    <li><strong>Early Stopping</strong>
+                        <ul>
+                            <li>Monitoring validation loss</li>
+                            <li>Stopping when performance plateaus</li>
+                            <li>Preventing overfitting</li>
+                        </ul>
+                    </li>
+                </ol>
+
+                <div class="info-box">
+                    <strong>Critical Concept - Early Stopping:</strong>
+                    <br><br>
+                    As training progresses, training error continuously decreases. However, validation error initially decreases but then may start increasing—a sign of overfitting. Early stopping involves saving the model at the point of minimum validation error.
+                    <br><br>
+                    <div class="diagram">
+                        <pre>
+Error
+  │
+  │  Training Error ⟍⟍⟍⟍⟍⟍
+  │                      ⟍⟍⟍⟍⟍
+  │                             ⟍⟍⟍⟍
+  │           ╱╱╱╱╱
+  │       ╱╱╱╱      ╲╲╲    ← Validation Error
+  │   ╱╱╱╱                ╲╲╲
+  │╱╱╱                         ╲╲╲╲
+  └────────────────────────────────→ Epochs
+                ↑
+           Best Model
+        (Minimum Validation Error)
+                        </pre>
+                    </div>
+                </div>
+
+                <h3>3.3 Validation Set Size Considerations</h3>
+
+                <p>The validation set must be large enough to provide reliable performance estimates but not so large that it deprives the training set of valuable data.</p>
+
+                <h4>Guidelines:</h4>
+                <ul>
+                    <li><strong>Small datasets (<1,000 examples):</strong> Use cross-validation instead of separate validation set</li>
+                    <li><strong>Medium datasets (1,000-10,000):</strong> 15-20% for validation</li>
+                    <li><strong>Large datasets (>10,000):</strong> 10-15% for validation (can be smaller percentage while maintaining adequate size)</li>
+                </ul>
+
+                <div class="formula">
+                    <strong>Rule of Thumb for Validation Set Size:</strong><br>
+                    n<sub>validation</sub> ≥ 100 / (expected error rate)<br><br>
+                    Example: If expecting 5% error rate, need ≥2,000 validation examples<br>
+                    to reliably measure performance
+                </div>
+            </div>
+
+            <!-- Section 4: Test Dataset -->
+            <div class="section">
+                <h2>4. Test Dataset: The Final Reality Check</h2>
+
+                <h3>4.1 Purpose and Function</h3>
+
+                <p>The test dataset is the ultimate arbiter of model performance. It provides an unbiased estimate of how the model will perform on new, real-world data.</p>
+
+                <div class="warning-box">
+                    <strong>Critical Rule:</strong> The test set should be touched only ONCE—after all model development decisions are finalized. Looking at test set performance during development and making changes based on it contaminates the test set, making it no longer an independent evaluation.
+                </div>
+
+                <h4>Key Characteristics:</h4>
+                <ul>
+                    <li><strong>Final evaluation:</strong> Provides unbiased performance estimate</li>
+                    <li><strong>Single use:</strong> Should only be evaluated once at project completion</li>
+                    <li><strong>Represents deployment:</strong> Should closely match real-world data distribution</li>
+                    <li><strong>Adequate size:</strong> Large enough for statistical significance</li>
+                </ul>
+
+                <h3>4.2 Test Set Requirements for Medical AI</h3>
+
+                <p>For medical AI systems, especially those seeking FDA approval, test sets have specific requirements.</p>
+
+                <h4>FDA Expectations:</h4>
+                <ul>
+                    <li><strong>Prospective data preferred:</strong> Ideally collected after algorithm development</li>
+                    <li><strong>Minimum sample size:</strong> Typically 300-500 cases for classification tasks</li>
+                    <li><strong>Statistical power:</strong> Adequate to demonstrate non-inferiority to standard of care</li>
+                    <li><strong>Demographic diversity:</strong> Representative of U.S. population or intended use population</li>
+                    <li><strong>Multiple sites:</strong> Data from 3+ institutions preferred</li>
+                </ul>
+
+                <h3>4.3 When the Test Set Goes Wrong</h3>
+
+                <div class="warning-box">
+                    <strong>Common Mistake - Test Set Peeking:</strong>
+                    <br><br>
+                    Teams sometimes evaluate multiple model versions on the test set, selecting the best performer. This effectively turns the test set into a validation set, leading to overly optimistic performance estimates.
+                    <br><br>
+                    <strong>Solution:</strong> If you must iterate, create a separate "held-out validation set" for additional testing, preserving the original test set for final evaluation only.
+                </div>
+
+                <h4>Signs Your Test Set May Be Compromised:</h4>
+                <ul>
+                    <li>Performance on test set is significantly better than validation set</li>
+                    <li>Model decisions were influenced by test set observations</li>
+                    <li>Multiple versions were evaluated on test set</li>
+                    <li>Features were engineered based on test set patterns</li>
+                </ul>
+            </div>
+
+            <!-- Section 5: Data Splitting Strategies -->
+            <div class="section">
+                <h2>5. Data Splitting Strategies</h2>
+
+                <h3>5.1 Random Splitting</h3>
+
+                <p>The most straightforward approach: randomly assign examples to training, validation, and test sets.</p>
+
+                <h4>Advantages:</h4>
+                <ul>
+                    <li>Simple to implement</li>
+                    <li>Unbiased distribution</li>
+                    <li>Works well for large, homogeneous datasets</li>
+                </ul>
+
+                <h4>Disadvantages:</h4>
+                <ul>
+                    <li>May create imbalanced splits for rare conditions</li>
+                    <li>Doesn't account for temporal ordering</li>
+                    <li>Can split related examples (same patient) across sets</li>
+                </ul>
+
+                <h3>5.2 Stratified Splitting</h3>
+
+                <p>Ensures each subset maintains the same class distribution as the overall dataset.</p>
+
+                <div class="example-box">
+                    <strong>Example - Heart Failure Classification:</strong>
+                    <br><br>
+                    If your dataset has 5% heart failure cases:
+                    <ul>
+                        <li>Training set: 5% heart failure</li>
+                        <li>Validation set: 5% heart failure</li>
+                        <li>Test set: 5% heart failure</li>
+                    </ul>
+                    This prevents accidentally creating a test set with 10% or 2% heart failure, which would yield unreliable performance estimates.
+                </div>
+
+                <h4>When to Use:</h4>
+                <ul>
+                    <li>Classification tasks with imbalanced classes</li>
+                    <li>Ensuring representation of rare conditions</li>
+                    <li>Small to medium datasets</li>
+                </ul>
+
+                <h3>5.3 Patient-Level Splitting</h3>
+
+                <p>For medical datasets with multiple studies per patient, split at the patient level rather than the study level.</p>
+
+                <div class="warning-box">
+                    <strong>Critical for Healthcare:</strong> If Patient A has 5 echocardiograms, all 5 should be in the SAME subset (all training, or all validation, or all test). Splitting them across subsets causes data leakage since studies from the same patient are highly correlated.
+                </div>
+
+                <h4>Implementation:</h4>
+                <ol>
+                    <li>Identify unique patients</li>
+                    <li>Randomly assign patients to train/val/test</li>
+                    <li>Include all studies from each patient in their assigned subset</li>
+                </ol>
+
+                <h3>5.4 Temporal Splitting</h3>
+
+                <p>Split data based on time, training on earlier data and testing on later data.</p>
+
+                <div class="diagram">
+                    <strong>Temporal Split Example</strong><br><br>
+                    ├──────────┼──────────┼──────────┤<br>
+                    2018-2020&nbsp;&nbsp;2021&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;2022<br>
+                    Training&nbsp;&nbsp;&nbsp;Validation&nbsp;&nbsp;Testing
+                </div>
+
+                <h4>Advantages:</h4>
+                <ul>
+                    <li>Mimics real-world deployment (predict future from past)</li>
+                    <li>Tests robustness to temporal drift</li>
+                    <li>Essential for time-series forecasting</li>
+                </ul>
+
+                <h4>Disadvantages:</h4>
+                <ul>
+                    <li>May not represent population if demographics shift</li>
+                    <li>Different equipment or protocols over time</li>
+                    <li>Smaller test set if recent data is limited</li>
+                </ul>
+
+                <div class="info-box">
+                    <strong>Best Practice for Cardiovascular AI:</strong> Consider using temporal splitting for final test set validation, especially for prognostic models. This ensures the model can predict future outcomes, not just classify historical data.
+                </div>
+
+                <h3>5.5 Geographic/Institutional Splitting</h3>
+
+                <p>Train on data from some institutions and test on data from others.</p>
+
+                <h4>Purpose:</h4>
+                <ul>
+                    <li>Evaluate generalizability across healthcare settings</li>
+                    <li>Assess robustness to different equipment and protocols</li>
+                    <li>Test performance in diverse patient populations</li>
+                </ul>
+
+                <h4>Typical Approach:</h4>
+                <ul>
+                    <li>Train: Sites A, B, C (70% of data)</li>
+                    <li>Validate: Sites A, B, C (15% of data)</li>
+                    <li>Test: Sites D, E (15% of data - completely held out institutions)</li>
+                </ul>
+
+                <div class="example-box">
+                    <strong>Example - Multi-Center Echocardiography AI:</strong>
+                    <br><br>
+                    Researchers at Cedars-Sinai developed an echo analysis algorithm:
+                    <ul>
+                        <li>Training: 15,000 studies from Cedars-Sinai (2015-2019)</li>
+                        <li>Validation: 2,000 studies from Cedars-Sinai (2020)</li>
+                        <li>Test: 3,000 studies from 5 external hospitals (2020-2021)</li>
+                    </ul>
+                    Performance dropped from 0.92 AUC (internal validation) to 0.87 AUC (external test), revealing the importance of geographic validation.
+                </div>
+            </div>
+
+            <!-- Section 6: Cross-Validation -->
+            <div class="section">
+                <h2>6. Cross-Validation Techniques</h2>
+
+                <h3>6.1 K-Fold Cross-Validation</h3>
+
+                <p>When data is limited, cross-validation provides a more robust performance estimate by using all data for both training and validation.</p>
+
+                <h4>How It Works:</h4>
+                <ol>
+                    <li>Split data into K equal-sized folds (typically K=5 or K=10)</li>
+                    <li>Train K models, each time using K-1 folds for training and 1 fold for validation</li>
+                    <li>Average performance across all K folds</li>
+                </ol>
+
+                <div class="diagram">
+                    <strong>5-Fold Cross-Validation</strong><br><br>
+                    Fold 1: [TEST]  [TRAIN] [TRAIN] [TRAIN] [TRAIN]<br>
+                    Fold 2: [TRAIN] [TEST]  [TRAIN] [TRAIN] [TRAIN]<br>
+                    Fold 3: [TRAIN] [TRAIN] [TEST]  [TRAIN] [TRAIN]<br>
+                    Fold 4: [TRAIN] [TRAIN] [TRAIN] [TEST]  [TRAIN]<br>
+                    Fold 5: [TRAIN] [TRAIN] [TRAIN] [TRAIN] [TEST]<br><br>
+                    Final Performance = Average of all 5 test performances
+                </div>
+
+                <h4>Advantages:</h4>
+                <ul>
+                    <li>More reliable performance estimate (less variance)</li>
+                    <li>Uses all data for training and testing</li>
+                    <li>Essential for small datasets (<1,000 examples)</li>
+                </ul>
+
+                <h4>Disadvantages:</h4>
+                <ul>
+                    <li>K times more computationally expensive</li>
+                    <li>Cannot use for final test evaluation (data still influenced model decisions)</li>
+                    <li>May still need separate held-out test set</li>
+                </ul>
+
+                <h3>6.2 Stratified K-Fold Cross-Validation</h3>
+
+                <p>Combines cross-validation with stratification to ensure balanced class distribution in each fold.</p>
+
+                <h4>Particularly Important When:</h4>
+                <ul>
+                    <li>Classes are imbalanced (e.g., 5% disease prevalence)</li>
+                    <li>Dataset is small (<5,000 examples)</li>
+                    <li>Want to ensure each fold has sufficient positive cases</li>
+                </ul>
+
+                <h3>6.3 Leave-One-Out Cross-Validation (LOOCV)</h3>
+
+                <p>Extreme form of cross-validation where K equals the number of examples.</p>
+
+                <h4>When to Use:</h4>
+                <ul>
+                    <li>Very small datasets (N < 100)</li>
+                    <li>Each example is precious</li>
+                    <li>Computational cost is manageable</li>
+                </ul>
+
+                <h4>Limitations:</h4>
+                <ul>
+                    <li>Extremely computationally expensive</li>
+                    <li>High variance in performance estimates</li>
+                    <li>Impractical for deep learning</li>
+                </ul>
+
+                <h3>6.4 Time Series Cross-Validation</h3>
+
+                <p>For temporal data, use forward-chaining cross-validation that respects time ordering.</p>
+
+                <div class="diagram">
+                    <strong>Time Series Cross-Validation</strong><br><br>
+                    Fold 1: [TRAIN──────] [TEST]<br>
+                    Fold 2: [TRAIN────────────] [TEST]<br>
+                    Fold 3: [TRAIN──────────────────] [TEST]<br>
+                    Fold 4: [TRAIN────────────────────────] [TEST]<br><br>
+                    Training set expands forward in time →
+                </div>
+            </div>
+
+            <!-- Section 7: Common Pitfalls -->
+            <div class="section">
+                <h2>7. Common Pitfalls and How to Avoid Them</h2>
+
+                <h3>7.1 Data Leakage</h3>
+
+                <p>Data leakage occurs when information from the validation or test set influences the training process, leading to overly optimistic performance estimates.</p>
+
+                <h4>Types of Data Leakage:</h4>
+
+                <div class="warning-box">
+                    <strong>1. Preprocessing Leakage</strong>
+                    <br><br>
+                    <strong>Wrong:</strong> Normalize entire dataset, then split into train/val/test
+                    <br>
+                    <strong>Right:</strong> Split first, then normalize using ONLY training set statistics
+                    <br><br>
+                    <strong>Why:</strong> Using test set statistics in normalization leaks information about test distribution.
+                </div>
+
+                <div class="warning-box">
+                    <strong>2. Temporal Leakage</strong>
+                    <br><br>
+                    <strong>Wrong:</strong> Use future measurements to predict past events
+                    <br>
+                    <strong>Example:</strong> Using troponin measured 6 hours after ED presentation to predict MI on arrival
+                    <br><br>
+                    <strong>Right:</strong> Only use information available at prediction time
+                </div>
+
+                <div class="warning-box">
+                    <strong>3. Patient Leakage</strong>
+                    <br><br>
+                    <strong>Wrong:</strong> Same patient's studies split across train/test
+                    <br>
+                    <strong>Example:</strong> Patient A's echo on 1/1/2020 in training, echo on 2/1/2020 in test
+                    <br><br>
+                    <strong>Right:</strong> All of a patient's data goes into same subset
+                </div>
+
+                <div class="warning-box">
+                    <strong>4. Feature Selection Leakage</strong>
+                    <br><br>
+                    <strong>Wrong:</strong> Select features based on entire dataset, then split
+                    <br>
+                    <strong>Right:</strong> Select features using only training set
+                    <br><br>
+                    <strong>Why:</strong> Feature selection based on test set creates overly optimistic results
+                </div>
+
+                <h3>7.2 Insufficient Test Set Size</h3>
+
+                <p>Small test sets lead to unreliable performance estimates with wide confidence intervals.</p>
+
+                <div class="formula">
+                    <strong>Confidence Interval Width (approximate):</strong><br>
+                    CI width ∝ 1 / √n<sub>test</sub><br><br>
+                    Example:<br>
+                    n=100: CI width ± 0.10 (very wide)<br>
+                    n=1,000: CI width ± 0.03 (acceptable)<br>
+                    n=10,000: CI width ± 0.01 (narrow)
+                </div>
+
+                <h3>7.3 Distribution Mismatch</h3>
+
+                <p>Train, validation, and test sets should come from the same distribution. However, this is often violated in practice.</p>
+
+                <h4>Common Sources of Mismatch:</h4>
+                <ul>
+                    <li><strong>Different time periods:</strong> Practice patterns change, patient demographics shift</li>
+                    <li><strong>Different institutions:</strong> Equipment, protocols, patient populations vary</li>
+                    <li><strong>Enrichment strategies:</strong> Training set over-represents rare conditions</li>
+                    <li><strong>Selection criteria:</strong> Test set has stricter inclusion criteria than training</li>
+                </ul>
+
+                <div class="info-box">
+                    <strong>Best Practice:</strong> If distribution mismatch is unavoidable, document it clearly and consider domain adaptation or transfer learning techniques to address the gap.
+                </div>
+
+                <h3>7.4 Correlated Samples</h3>
+
+                <p>Multiple samples from the same source create artificially high performance estimates.</p>
+
+                <h4>Examples in Cardiovascular AI:</h4>
+                <ul>
+                    <li>Multiple frames from same cine loop</li>
+                    <li>Multiple beats from same ECG</li>
+                    <li>Multiple slices from same CT scan</li>
+                    <li>Multiple visits from same patient</li>
+                </ul>
+
+                <h4>Solution:</h4>
+                <ul>
+                    <li>Split at patient level, not study/image level</li>
+                    <li>Use only one representative sample per patient in test set</li>
+                    <li>Report patient-level performance, not image-level</li>
+                </ul>
+            </div>
+
+            <!-- Section 8: Best Practices -->
+            <div class="section">
+                <h2>8. Best Practices for Cardiovascular AI Projects</h2>
+
+                <h3>8.1 Practical Guidelines</h3>
+
+                <ol>
+                    <li><strong>Plan Splits Before Looking at Data</strong>
+                        <ul>
+                            <li>Define split strategy in protocol/pre-registration</li>
+                            <li>Use fixed random seeds for reproducibility</li>
+                            <li>Document split rationale</li>
+                        </ul>
+                    </li>
+
+                    <li><strong>Preserve Test Set Sanctity</strong>
+                        <ul>
+                            <li>Lock test set away until final evaluation</li>
+                            <li>Limit test set access to 1-2 senior investigators</li>
+                            <li>Never make decisions based on test set performance</li>
+                        </ul>
+                    </li>
+
+                    <li><strong>Use Stratification</strong>
+                        <ul>
+                            <li>Stratify by disease status (especially for rare conditions)</li>
+                            <li>Consider stratifying by demographics if sample size permits</li>
+                            <li>Stratify by institution for multi-site studies</li>
+                        </ul>
+                    </li>
+
+                    <li><strong>Patient-Level Splitting</strong>
+                        <ul>
+                            <li>Always split at patient level in healthcare applications</li>
+                            <li>Verify no patient appears in multiple subsets</li>
+                            <li>Document how repeat studies were handled</li>
+                        </ul>
+                    </li>
+
+                    <li><strong>Consider Temporal Validation</strong>
+                        <ul>
+                            <li>Use most recent data for test set when possible</li>
+                            <li>Evaluate temporal robustness explicitly</li>
+                            <li>Monitor for dataset drift over time</li>
+                        </ul>
+                    </li>
+                </ol>
+
+                <h3>8.2 Recommended Split Ratios by Dataset Size</h3>
+
+                <table>
+                    <tr>
+                        <th>Total Dataset Size</th>
+                        <th>Training</th>
+                        <th>Validation</th>
+                        <th>Test</th>
+                        <th>Notes</th>
+                    </tr>
+                    <tr>
+                        <td>< 1,000</td>
+                        <td>Use cross-validation</td>
+                        <td>—</td>
+                        <td>15-20%</td>
+                        <td>Hold out test set, use CV for dev</td>
+                    </tr>
+                    <tr>
+                        <td>1,000 - 10,000</td>
+                        <td>70%</td>
+                        <td>15%</td>
+                        <td>15%</td>
+                        <td>Standard split</td>
+                    </tr>
+                    <tr>
+                        <td>10,000 - 100,000</td>
+                        <td>80%</td>
+                        <td>10%</td>
+                        <td>10%</td>
+                        <td>Can reduce val/test percentages</td>
+                    </tr>
+                    <tr>
+                        <td>> 100,000</td>
+                        <td>85-90%</td>
+                        <td>5-10%</td>
+                        <td>5%</td>
+                        <td>Absolute sizes matter more</td>
+                    </tr>
+                </table>
+
+                <h3>8.3 Documentation Requirements</h3>
+
+                <p>Thoroughly document your data splitting approach:</p>
+
+                <ul>
+                    <li>Split ratios and justification</li>
+                    <li>Split method (random, stratified, temporal, etc.)</li>
+                    <li>Random seeds used</li>
+                    <li>Patient vs. study level splitting</li>
+                    <li>How duplicates and outliers were handled</li>
+                    <li>Distribution statistics for each subset</li>
+                    <li>Any exclusions or special considerations</li>
+                </ul>
+            </div>
+
+            <!-- Expert Quotes -->
+            <div class="section">
+                <h2>Expert Insights</h2>
+                
+                <div class="quote-box">
+                    <div class="quote-text">
+                        "The most common and most insidious error in machine learning is data leakage. I've seen countless papers claiming superhuman performance that completely fall apart when you discover they violated the train-test split. In healthcare, where lives are at stake, this mistake is unforgivable."
+                    </div>
+                    <div class="quote-author">
+                        — Dr. Yoshua Bengio, Professor at University of Montreal and Turing Award Winner
+                    </div>
+                </div>
+
+                <div class="quote-box">
+                    <div class="quote-text">
+                        "Your test set is your contract with reality. Touch it only once, after all decisions are made. If you iterate on test set performance, you've turned your test set into a validation set, and your performance estimates become fiction."
+                    </div>
+                    <div class="quote-author">
+                        — Dr. Daphne Koller, Co-founder of Coursera and Insitro
+                    </div>
+                </div>
+
+                <div class="quote-box">
+                    <div class="quote-text">
+                        "In medical AI, patient-level splitting isn't just best practice—it's an ethical imperative. When we split a patient's multiple studies across train and test, we're cheating, and that cheating could translate to real harm when the model is deployed."
+                    </div>
+                    <div class="quote-author">
+                        — Dr. Curtis Langlotz, Professor of Radiology and Biomedical Informatics at Stanford
+                    </div>
+                </div>
+            </div>
+
+            <!-- Direct Resources -->
+            <div class="resources-section">
+                <h2 style="color: #003D82; margin-bottom: 20px;">📚 Direct Resources & Links</h2>
+                
+                <div class="resource-category">
+                    <h4>📖 Essential Reading</h4>
+                    <a href="https://scikit-learn.org/stable/modules/cross_validation.html" class="resource-link" target="_blank">
+                        <strong>Scikit-learn: Cross-Validation Guide</strong>
+                        Comprehensive tutorial on cross-validation techniques
+                    </a>
+                    <a href="https://arxiv.org/abs/2106.15590" class="resource-link" target="_blank">
+                        <strong>"Leakage and the Reproducibility Crisis in ML"</strong>
+                        Comprehensive review of data leakage problems in machine learning
+                    </a>
+                    <a href="https://www.nature.com/articles/s41746-021-00438-5" class="resource-link" target="_blank">
+                        <strong>"Temporal Validation in Medical AI"</strong>
+                        npj Digital Medicine paper on proper temporal splitting
+                    </a>
+                    <a href="https://arxiv.org/abs/2011.14808" class="resource-link" target="_blank">
+                        <strong>"Best Practices for ML in Healthcare"</strong>
+                        Google Health's comprehensive guide including data splitting
+                    </a>
+                </div>
+
+                <div class="resource-category">
+                    <h4>🛠️ Data Splitting Tools & Libraries</h4>
+                    <a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html" class="resource-link" target="_blank">
+                        <strong>Scikit-learn train_test_split</strong>
+                        Python function for simple data splitting
+                    </a>
+                    <a href="https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedKFold.html" class="resource-link" target="_blank">
+                        <strong>Scikit-learn StratifiedKFold</strong>
+                        Stratified cross-validation implementation
+                    </a>
+                    <a href="https://github.com/scikit-learn-contrib/imbalanced-learn" class="resource-link" target="_blank">
+                        <strong>imbalanced-learn Library</strong>
+                        Tools for handling imbalanced datasets
+                    </a>
+                    <a href="https://pytorch.org/docs/stable/data.html#torch.utils.data.random_split" class="resource-link" target="_blank">
+                        <strong>PyTorch random_split</strong>
+                        PyTorch data splitting utilities
+                    </a>
+                </div>
+
+                <div class="resource-category">
+                    <h4>📊 Data Analysis & Validation Tools</h4>
+                    <a href="https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.sample.html" class="resource-link" target="_blank">
+                        <strong>Pandas Sampling Functions</strong>
+                        Tools for stratified and random sampling
+                    </a>
+                    <a href="https://docs.scipy.org/doc/scipy/reference/stats.html" class="resource-link" target="_blank">
+                        <strong>SciPy Statistical Tests</strong>
+                        Verify distribution similarity across splits
+                    </a>
+                    <a href="https://github.com/SeldonIO/alibi-detect" class="resource-link" target="_blank">
+                        <strong>Alibi Detect</strong>
+                        Detect dataset drift and distribution shifts
+                    </a>
+                </div>
+
+                <div class="resource-category">
+                    <h4>🎓 Tutorials & Courses</h4>
+                    <a href="https://www.coursera.org/lecture/machine-learning-projects/train-dev-test-distributions-uGLOp" class="resource-link" target="_blank">
+                        <strong>Andrew Ng: Train/Dev/Test Distributions</strong>
+                        Video lecture on proper data splitting (Coursera)
+                    </a>
+                    <a href="https://www.fast.ai/posts/2017-11-13-validation-sets.html" class="resource-link" target="_blank">
+                        <strong>Fast.ai: Validation Set Best Practices</strong>
+                        Blog post on creating effective validation sets
+                    </a>
+                    <a href="https://developers.google.com/machine-learning/crash-course/validation/check-your-intuition" class="resource-link" target="_blank">
+                        <strong>Google ML Crash Course: Validation</strong>
+                        Interactive tutorial on validation strategies
+                    </a>
+                </div>
+
+                <div class="resource-category">
+                    <h4>📝 Checklists & Templates</h4>
+                    <a href="https://www.tensorflow.org/datasets/splits" class="resource-link" target="_blank">
+                        <strong>TensorFlow Datasets: Splits API</strong>
+                        Built-in dataset splitting functionality
+                    </a>
+                    <a href="https://github.com/mlcommons/croissant" class="resource-link" target="_blank">
+                        <strong>MLCommons Croissant Format</strong>
+                        Standard format for ML dataset metadata including splits
+                    </a>
+                </div>
+
+                <div class="resource-category">
+                    <h4>🔬 Medical AI Specific Resources</h4>
+                    <a href="https://www.nature.com/articles/s41591-021-01454-9" class="resource-link" target="_blank">
+                        <strong>"Guidelines for Clinical Trial Protocols for AI"</strong>
+                        Nature Medicine guidelines including data splitting requirements
+                    </a>
+                    <a href="https://arxiv.org/abs/2011.01518" class="resource-link" target="_blank">
+                        <strong>"External Validation of Clinical AI"</strong>
+                        Best practices for test set creation in clinical AI
+                    </a>
+                    <a href="https://www.fda.gov/medical-devices/software-medical-device-samd/artificial-intelligence-and-machine-learning-software-medical-device" class="resource-link" target="_blank">
+                        <strong>FDA: AI/ML in Medical Devices</strong>
+                        Regulatory perspective on validation datasets
+                    </a>
+                </div>
+
+                <div class="resource-category">
+                    <h4>💻 Code Examples & Repositories</h4>
+                    <a href="https://github.com/pytorch/examples" class="resource-link" target="_blank">
+                        <strong>PyTorch Examples Repository</strong>
+                        Real-world examples of data splitting in practice
+                    </a>
+                    <a href="https://github.com/tensorflow/datasets" class="resource-link" target="_blank">
+                        <strong>TensorFlow Datasets</strong>
+                        Pre-split datasets with standardized train/val/test divisions
+                    </a>
+                </div>
+            </div>
+
+            <!-- Summary -->
+            <div class="section">
+                <h2>Summary and Key Takeaways</h2>
+
+                <ul>
+                    <li><strong>Three distinct datasets</strong> (training, validation, test) are fundamental to reliable ML development</li>
+                    <li><strong>Training set</strong> teaches the model; should be largest and most representative</li>
+                    <li><strong>Validation set</strong> guides model development decisions; can be checked repeatedly</li>
+                    <li><strong>Test set</strong> provides final unbiased evaluation; should be touched only once</li>
+                    <li><strong>Patient-level splitting</strong> is critical in healthcare to prevent data leakage</li>
+                    <li><strong>Stratification</strong> ensures balanced representation, especially for imbalanced classes</li>
+                    <li><strong>Cross-validation</strong> maximizes data efficiency for small datasets</li>
+                    <li><strong>Data leakage</strong> is insidious—split first, preprocess second</li>
+                    <li><strong>Test set size</strong> must be adequate for statistical significance</li>
+                    <li><strong>Document everything</strong>—reproducibility depends on it</li>
+                </ul>
+
+                <div class="highlight-box">
+                    <strong>Golden Rule:</strong> "Your model is only as good as your dumbest data split." Invest time upfront to get splitting right—it's impossible to fix bad splits after the fact.
+                </div>
+            </div>
+
+            <!-- Navigation -->
+            <div class="nav-buttons">
+                <a href="lecture_1_1_data_collection.html" class="btn">← Previous: Data Collection</a>
+                <a href="lecture_1_3_model_architectures.html" class="btn">Next: Model Architectures →</a>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>CAILP Module 3: AI Technology Deep Dive & Data Science</p>
+            <p>Lecture 1.2: Training, Validation, and Testing Datasets</p>
+        </div>
+    </div>
+</body>
+</html>
